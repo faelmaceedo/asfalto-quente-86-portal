@@ -1,0 +1,10 @@
+import { h, vista } from './base.js';
+import { wiki } from '../dados/wiki.js';
+const nomes = { fisica: 'Física', frota: 'Frota', cidade: 'Cidade', cinema: 'Cinema', elenco: 'Elenco', som: 'Som' };
+export default async function () {
+  const temas = h('div', { class: 'temas' }), busca = h('input', { class: 'campo', type: 'search', 'aria-label': 'Procurar um sistema', placeholder: 'Procurar, como turbo ou trânsito' }), limpo = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pinta = () => { const q = limpo(busca.value.trim()), achados = wiki.filter(w => !q || limpo([w.t, w.r, ...w.x, ...w.src, w.g].join(' ')).includes(q)); temas.replaceChildren(...(achados.length ? [...new Set(achados.map(w => w.g))].map(g => h('section', {}, h('h2', {}, g), h('div', { class: 'verbetes' }, achados.filter(w => w.g === g).map(w => h('details', { open: !!q && achados.length < 6 }, h('summary', {}, h('b', {}, w.t), h('span', {}, w.r)), h('div', { class: 'corpo' }, w.x.map(p => h('p', {}, p)), h('p', {}, 'Onde está: ', w.src.flatMap((s, i) => [i ? ', ' : '', h('code', {}, s)])), h('p', {}, 'Como conferir: ', h('code', {}, w.teste)), w.ir && h('p', {}, h('a', { href: '#' + w.ir }, `Ver em ${nomes[w.ir]}`)))))))) : [h('p', {}, 'Nenhum sistema com essa palavra. Tente um termo mais curto.')])); };
+  busca.addEventListener('input', pinta); pinta();
+  const teclas = [['W A S D ou setas', 'Dirigir'], ['Espaço', 'Freio de mão'], ['Espaço e W, parado', '2-step'], ['F', '3-step, junto com o 2-step ou em movimento'], ['E', 'Entrar na oficina'], ['M', 'Mapa da cidade'], ['C', 'Olhar para trás'], ['H', 'Buzina'], ['R', 'Voltar ao início do trecho'], ['F3', 'Medições']];
+  return { el: vista('A wiki', `${wiki.length} sistemas do jogo: o que fazem, como funcionam, em que arquivo estão e com que comando são conferidos.`, h('div', { class: 'busca' }, busca), temas, h('section', {}, h('h2', {}, 'Controles'), h('div', { class: 'ficha', style: 'max-width:560px' }, h('dl', {}, teclas.map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))))) };
+}
